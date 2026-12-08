@@ -1,6 +1,7 @@
 import * as assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  createQuantumBridgeClientFromEnvironment,
   createQuantumBridgeFlow,
   QuantumBridgeClient,
   registerQuantumBridgeNodes,
@@ -72,6 +73,17 @@ test('client accepts only authenticated loopback bridge URLs', () => {
   assert.throws(() => new QuantumBridgeClient({ baseUrl: 'https://example.com', bearerToken: TOKEN }), /loopback/);
   assert.throws(() => new QuantumBridgeClient({ baseUrl: 'http://127.0.0.1:18797', bearerToken: 'short' }), /bearer token/);
   assert.doesNotThrow(() => new QuantumBridgeClient({ baseUrl: 'http://127.0.0.1:18797', bearerToken: TOKEN }));
+});
+
+test('environment factory reads server-side token without exposing it to browser code', () => {
+  assert.throws(
+    () => createQuantumBridgeClientFromEnvironment({}),
+    /HF_ORCHESTRATOR_BEARER_TOKEN is required/,
+  );
+  assert.doesNotThrow(() => createQuantumBridgeClientFromEnvironment({
+    HF_ORCHESTRATOR_BEARER_TOKEN: TOKEN,
+    HF_UNIFIED_FIELD_ORCHESTRATOR_URL: 'http://127.0.0.1:18797',
+  }));
 });
 
 test('health request returns simulator availability and does not claim hardware', async () => {
