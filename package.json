@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/orchestrator/orchestrator33.test.ts"
+    "test": "tsx --test src/orchestrator/orchestrator33.test.ts src/orchestrator/quantumBridgeAdapter.test.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
