@@ -133,6 +133,10 @@ export class Orchestrator33 {
     this.health.set(registration.id, 'healthy');
   }
 
+  hasNode(id: number): boolean {
+    return this.registrations.has(id);
+  }
+
   setNodeHealth(id: number, status: NodeHealth): void {
     if (!Number.isInteger(id) || id < 1 || id > NODE_COUNT) {
       throw new RangeError(`Node id must be an integer from 1 to ${NODE_COUNT}.`);
