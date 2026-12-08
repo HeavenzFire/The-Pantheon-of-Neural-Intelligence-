@@ -64,7 +64,6 @@ function requireInteger(value: unknown, label: string, minimum: number, maximum:
 }
 
 function validateCircuit(circuit: QuantumCircuitSpec): void {
-  if (!isRecord(circuit)) throw new TypeError('circuit must be an object.');
   requireInteger(circuit.qubits, 'circuit.qubits', 1, 12);
   if (!Array.isArray(circuit.operations) || circuit.operations.length > 256) {
     throw new RangeError('circuit.operations must contain at most 256 gates.');
@@ -75,10 +74,7 @@ function validateCircuit(circuit: QuantumCircuitSpec): void {
   const single = new Set<QuantumGate>(['h', 'x', 'y', 'z', 'rx', 'ry', 'rz']);
   const two = new Set<QuantumGate>(['cx', 'cz']);
   for (const [index, operation] of circuit.operations.entries()) {
-    if (!isRecord(operation) || typeof operation.gate !== 'string') {
-      throw new TypeError(`operation ${index} must contain a gate name.`);
-    }
-    const gate = operation.gate as QuantumGate;
+    const gate = operation.gate;
     requireInteger(operation.target, `operation ${index} target`, 0, circuit.qubits - 1);
     if (single.has(gate)) {
       if (gate === 'rx' || gate === 'ry' || gate === 'rz') {
@@ -96,7 +92,6 @@ function validateCircuit(circuit: QuantumCircuitSpec): void {
 }
 
 function validateRequest(request: QuantumExecutionRequest): Required<Pick<QuantumExecutionRequest, 'backend' | 'shots' | 'seed'>> & QuantumExecutionRequest {
-  if (!isRecord(request)) throw new TypeError('quantum request must be an object.');
   const backend = request.backend ?? 'statevector-simulator';
   if (backend !== 'statevector-simulator' && backend !== 'qiskit-aer') {
     throw new TypeError('quantum backend is not allowed.');
@@ -228,7 +223,7 @@ export function verifyQuantumJobResult(value: JsonValue): JsonValue {
       else countTotal += count as number;
     }
   }
-  const shotConservation = Number.isSafeInteger(shots) && countTotal === shots;
+  const shotConservation = typeof shots === 'number' && Number.isSafeInteger(shots) && countTotal === shots;
   const simulatorOnly = result.hardware_execution === false &&
     (result.backend_name === 'statevector-simulator' || result.backend_name === 'qiskit-aer');
   const checks = {
@@ -242,7 +237,7 @@ export function verifyQuantumJobResult(value: JsonValue): JsonValue {
     passed: Object.values(checks).every(Boolean),
     checks,
     backend: String(result.backend_name ?? 'unknown'),
-    shots: Number.isSafeInteger(shots) ? shots : null,
+    shots: typeof shots === 'number' && Number.isSafeInteger(shots) ? shots : null,
     artifactSha256: typeof claimedArtifactHash === 'string' ? claimedArtifactHash : null,
     scope: 'Canonical record integrity, circuit fingerprint, shot conservation, and simulator identity; not a physical-QPU or semantic-correctness certification.',
   };
