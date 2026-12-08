@@ -66,7 +66,7 @@ test('bounded failover retries a failed role on another registered healthy node'
   });
 
   const result = await orchestrator.execute(
-    { taskId: 'pantheon-failover-001', input: { value: 7 } },
+    { taskId: 'pantheon-failover-002', input: { value: 7 } },
     [{ name: 'recoverable-stage', role: 'worker' }],
   );
 
