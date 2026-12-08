@@ -185,10 +185,13 @@ export class QuantumBridgeClient {
         !/^[a-f0-9]{64}$/i.test(String(result.artifact_sha256 || ''))) {
       throw new Error('quantum_bridge_result_contract_invalid');
     }
-    const countTotal = Object.values(result.counts).reduce((sum, count) => {
-      if (!Number.isSafeInteger(count) || (count as number) < 0) throw new Error('quantum_bridge_counts_invalid');
-      return sum + (count as number);
-    }, 0);
+    let countTotal = 0;
+    for (const count of Object.values(result.counts)) {
+      if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) {
+        throw new Error('quantum_bridge_counts_invalid');
+      }
+      countTotal += count;
+    }
     if (countTotal !== validated.shots) throw new Error('quantum_bridge_shot_conservation_failed');
     return payload as unknown as QuantumJobEnvelope;
   }
