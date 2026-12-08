@@ -197,6 +197,19 @@ export class QuantumBridgeClient {
   }
 }
 
+export function createQuantumBridgeClientFromEnvironment(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): QuantumBridgeClient {
+  const bearerToken = env.HF_ORCHESTRATOR_BEARER_TOKEN;
+  if (!bearerToken) {
+    throw new Error('HF_ORCHESTRATOR_BEARER_TOKEN is required in the Orchestrator-33 server process.');
+  }
+  return new QuantumBridgeClient({
+    baseUrl: env.HF_UNIFIED_FIELD_ORCHESTRATOR_URL ?? 'http://127.0.0.1:18797',
+    bearerToken,
+  });
+}
+
 export function verifyQuantumJobResult(value: JsonValue): JsonValue {
   const envelope = isRecord(value) ? value : null;
   const result = envelope && isRecord(envelope.result) ? envelope.result : null;
